@@ -17,7 +17,7 @@ Here are the changes from [Base Image Name]. This image is based on
 
 ### Added Packages (Build-time)
 
-- List the packages you install at build time
+- **Babashka** — static Clojure scripting runtime installed at `/usr/bin/bb`
 
 ### Added Applications (Runtime)
 
@@ -54,6 +54,7 @@ _Last updated: [date]_
 
 **Runtime**
 
+- Babashka (`bb`) for Clojure scripting and image automation
 - Homebrew, pre-staged at build time and unpacked on first boot
 - Flatpaks declared in `custom/flatpaks/`, installed on first boot
 - `ujust` shortcuts for the Brewfiles and for re-applying configuration

@@ -69,8 +69,9 @@ ARG VERSION=""
 ##   - Files from @projectbluefin/common at /oci/common (includes branding/artwork content)
 ##   - Files from @ublue-os/brew at /oci/brew
 ## Scripts run in the order of the RUN blocks below: image identity, runtime
-## overlays, default packages and services, then cleanup. An activated example
-## gets its own block between the package phase and the cleanup phase.
+## overlays, default packages and services, the Babashka runtime, then cleanup.
+## An activated example gets its own block between the package phase and the
+## cleanup phase.
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/boot \
@@ -104,6 +105,14 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/boot \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/20-packages-and-services.sh
+
+### BABASHKA
+## Installs the pinned static Babashka runtime at /usr/bin/bb. It is available
+## to later phases and to the installed image; 25-babashka.sh carries the
+## Renovate-tracked version and verifies the release checksum.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/25-babashka.sh
 
 ### CLEANUP
 ## Finalises package and Flatpak sources, then prunes build artifacts before
