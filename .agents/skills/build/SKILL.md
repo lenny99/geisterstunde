@@ -108,6 +108,18 @@ Umbriel and Luciole packages are nightlies: the image picks up whatever the
 repository held at build time, and a rebuild is the update path. Noctalia
 Greeter is a tagged Terra release.
 
+Do not add `power-profiles-daemon` to the stack. The Silverblue base ships
+`tuned-ppd`, which provides the same `ppd-service` D-Bus API and conflicts with
+the `power-profiles-daemon` RPM. Noctalia's power-profile widget uses whichever
+provider is running; the base's one is correct.
+
+Fedora Atomic resolves system groups from `/usr/lib/group` through nss-altfiles.
+`usermod -aG` silently does nothing for a group that is not in `/etc/group`, so
+`60-noctalia-stack.clj` writes a local `/etc/group` override with the system GID
+and existing members before adding `greetd` to `video`, `input` and `render`.
+Do not replace that with a bare `usermod`; the greeter needs real DRM/input
+access.
+
 ## Examples
 
 `build/*.sh.example` are inactive until you activate them: rename the file off

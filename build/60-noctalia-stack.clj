@@ -39,12 +39,13 @@
    "gnome-keyring"
    "accountsservice"
    "slurp"
-   "gpu-screen-recorder"
    "wl-clipboard"
    "brightnessctl"
    "playerctl"
    "ddcutil"
-   "power-profiles-daemon"
+   ;; power-profiles-daemon is deliberately absent: the Silverblue base ships
+   ;; tuned-ppd, which provides the same ppd-service D-Bus API and conflicts
+   ;; with the power-profiles-daemon RPM.
    "upower"
    "git"
    "gvfs"
@@ -65,7 +66,9 @@
    "umbriel-nightly"
    "luciole-nightly"
    "noctalia-greeter"
-   "xdg-desktop-portal-umbriel-nightly"])
+   "xdg-desktop-portal-umbriel-nightly"
+   ;; Available from Terra, not Fedora 44. Noctalia's screen recorder.
+   "gpu-screen-recorder"])
 
 (def greeter-user "greetd")
 (def greeter-session "umbriel")
@@ -80,7 +83,11 @@
   [& args]
   (if @dry-run?
     (println (str/join " " args))
-    (apply p/shell {:out :inherit :err :inherit} args)))
+    (try
+      (apply p/shell {:out :inherit :err :inherit} args)
+      (catch Exception e
+        (println "Command failed:" (str/join " " args))
+        (throw e)))))
 
 (defn run-status
   "Run a command whose failure is not fatal and return its exit status."
@@ -117,6 +124,35 @@
     (do
       (fs/create-dirs (fs/parent path))
       (spit path content))))
+
+(defn getent-group
+  [group]
+  (let [result (p/shell {:out :string :err :string :continue true}
+                        "getent" "group" group)]
+    (when (zero? (:exit result))
+      (str/trim (:out result)))))
+
+(defn group-in-etc?
+  [group]
+  (some #(str/starts-with? % (str group ":"))
+        (fs/read-all-lines "/etc/group")))
+
+(defn add-group-member!
+  "Add a user to a system group.
+
+  Fedora Atomic resolves system groups from /usr/lib/group through
+  nss-altfiles. usermod silently does nothing for a group that is not in
+  /etc/group, so write a local override with the system GID and the existing
+  members instead. A group already in /etc/group takes the normal usermod path."
+  [user group]
+  (if (group-in-etc? group)
+    (run "usermod" "-aG" group user)
+    (let [[name _ gid members] (str/split (getent-group group) #":" 4)
+          members (if (str/blank? (or members ""))
+                    user
+                    (str members "," user))]
+      (spit "/etc/group" (str name ":x:" gid ":" members "\n") :append true)
+      (println (str "Added " user " to " group " via the /etc/group override")))))
 
 ;; ---------------------------------------------------------------------------
 ;; Generated configuration
@@ -189,8 +225,11 @@
   ;; Noctalia Greeter runs its own wlroots compositor, so it needs the device
   ;; groups. render is optional on systems that do not define the group.
   (let [groups (filter group-exists? ["video" "input" "render"])]
-    (when (seq groups)
-      (run "usermod" "-aG" (str/join "," groups) greeter-user)))
+    (doseq [group groups]
+      (if @dry-run?
+        (println (str "add " greeter-user " to group " group
+                      " (usermod for local groups, /etc/group override for nss-altfiles groups)"))
+        (add-group-member! greeter-user group))))
 
   (write-file "/etc/greetd/config.toml" (greetd-config))
 
@@ -208,12 +247,6 @@
 
 (defn enable-services
   []
-  (println "::group:: Enable desktop services")
-  ;; Noctalia exposes the power-profile switcher; the daemon is installed above
-  ;; but is not guaranteed to be preset-enabled on every base.
-  (run "systemctl" "enable" "power-profiles-daemon.service")
-  (println "::endgroup::")
-
   (println "::group:: Switch the display manager to Noctalia Greeter")
   ;; GDM is disabled, not masked: if greetd fails, a TTY can recover with
   ;; `systemctl start gdm`. The GNOME session itself stays available in the
