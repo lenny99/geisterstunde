@@ -18,6 +18,8 @@ Here are the changes from [Base Image Name]. This image is based on
 ### Added Packages (Build-time)
 
 - **Babashka** — static Clojure scripting runtime installed at `/usr/bin/bb`
+- **Podman tooling** — `podman-compose` and the `docker` CLI wrapper
+  (`podman-docker`), using the base's Podman rather than a second daemon
 - **Noctalia desktop family** — Noctalia shell, Umbriel compositor, Luciole
   file manager, and Noctalia Greeter
 
@@ -65,6 +67,7 @@ _Last updated: [date]_
   manager, with Noctalia Greeter as the login screen
 - Bazaar app store, installed from Flathub on first boot
 - Babashka (`bb`) for Clojure scripting and image automation
+- Podman with `podman-compose` and a `docker` CLI wrapper
 - Homebrew, pre-staged at build time and unpacked on first boot
 - Flatpaks declared in `custom/flatpaks/`, installed on first boot
 - `ujust` shortcuts for the Brewfiles and for re-applying configuration
