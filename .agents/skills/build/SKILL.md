@@ -76,6 +76,18 @@ like `silverblue` would silently mislabel a CentOS or Hummingbird fork. `just
 build` fills it from the `FROM` line and `00-image-info.sh` hard-fails on an empty
 value, so build through `just`; a bare `podman build .` is unsupported.
 
+## Pinned tools
+
+`25-babashka.sh` installs the official static Babashka release at `/usr/bin/bb`.
+Its version is tracked by Renovate through a `# renovate: datasource=github-releases`
+comment in the script; do not hand-edit it. The tarball is verified against the
+release's `.sha256`, which is fetched from the same release rather than pinned in
+the repository. Use the static release, not the `ghcr.io/babashka/babashka`
+image: that image's `bb` is dynamically linked against its own distribution's
+glibc, while the static release runs both in the Fedora build and on the
+installed image. Babashka is deliberately a plain phase, not an RPM or a
+third-party repository.
+
 ## Examples
 
 `build/*.sh.example` are inactive until you activate them: rename the file off
