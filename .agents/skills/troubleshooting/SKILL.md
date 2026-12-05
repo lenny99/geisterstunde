@@ -29,6 +29,7 @@ CI runs the same checks; running them locally only makes the pull request quiet.
 | the package layer rebuilds on every overlay edit | packages drifted into the overlay phase | keep packages in `20-packages-and-services.sh` |
 | hadolint flags the Containerfile | a rule in `.github/hadolint.yaml` | fix it, or add a suppression with a reason |
 | `90-cleanup.sh` reports Terra still enabled | `60-noctalia-stack.clj` did not remove `terra-release` | remove it after the Terra package install; the phase asserts the repo file is gone |
+| dnf reports `power-profiles-daemon` conflicts with `tuned-ppd` | Silverblue already ships the `ppd-service` provider | do not install `power-profiles-daemon`; use the base's `tuned-ppd` |
 
 ## CI
 
@@ -51,6 +52,7 @@ the README's Troubleshooting section.
 |---|---|---|
 | `ujust` shows no custom commands | `60-custom.just` was not written or imported | check that `10-overlay.sh` copied the recipes |
 | Noctalia Greeter never appears, or the screen stays black | greetd failed to start the greeter | switch to a TTY; check `systemctl status greetd` and `journalctl -b -u greetd`. Verify `id greetd` has `video`, `input` and `render`, and that `/var/lib/noctalia-greeter` is owned by `greetd`. `systemctl stop greetd && systemctl start gdm` is the immediate fallback |
+| greetd runs but its compositor cannot open DRM or input | `greetd` lacks the device groups; a plain `usermod -aG` no-ops because Fedora Atomic resolves those groups from `/usr/lib/group` | check `id greetd`; `/etc/group` needs local `video`, `input` and `render` entries with `greetd` in the member list. `60-noctalia-stack.clj` writes those overrides |
 | Noctalia's bar or panels are missing in Umbriel | the Noctalia user service is not enabled | `systemctl --user status noctalia`; check `/etc/systemd/user/umbriel-session.target.wants/noctalia.service` exists |
 | file pickers or screen sharing do not work | the portal or Luciole D-Bus services are not running | `systemctl --user status xdg-desktop-portal`; confirm the `xdg-desktop-portal-umbriel` and `luciole` services are installed, then check `journalctl --user -b` |
 
