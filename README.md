@@ -23,8 +23,8 @@ Here are the changes from [Base Image Name]. This image is based on
 
 ### Added Applications (Runtime)
 
-- **CLI tools (Homebrew)**: list them
-- **GUI apps (Flatpak)**: list them
+- **CLI tools (Homebrew)**: none by default; the Brewfiles are opt-in
+- **GUI apps (Flatpak)**: Bazaar, Thunderbird, Flatseal, Extension Manager
 
 ### Removed or Disabled
 
@@ -63,6 +63,7 @@ _Last updated: [date]_
 
 - Noctalia desktop family: Umbriel compositor, Noctalia shell, and Luciole file
   manager, with Noctalia Greeter as the login screen
+- Bazaar app store, installed from Flathub on first boot
 - Babashka (`bb`) for Clojure scripting and image automation
 - Homebrew, pre-staged at build time and unpacked on first boot
 - Flatpaks declared in `custom/flatpaks/`, installed on first boot
@@ -180,6 +181,10 @@ just run-vm-qcow2     # boot it in a VM (QEMU, or a browser console when QEMU is
 just build-iso        # build an installer ISO
 just test-unit        # run the test suite
 ```
+
+`iso/disk.toml` adds a local-only `testy` account for the QCOW2/raw images,
+with password `testy` and `wheel` membership. The container image and the ISO
+installer do not carry it; Anaconda creates the real install account.
 
 ## Troubleshooting
 
