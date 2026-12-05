@@ -39,27 +39,6 @@ _Last updated: [date]_
 > This section is what tells your users how your image differs from its base.
 > Update it whenever you add or remove a package, app, or service.
 
-## Quick start
-
-1. **Create your repository** — "Use this template" on GitHub.
-2. **Rename the project.** The published name is your repository name. Three
-   files carry it as a literal, and `just test-contract` fails if they disagree:
-
-   - `Containerfile` — the `# Name:` comment and `ARG IMAGE_NAME`
-   - `Justfile` — the `IMAGE_NAME` default
-   - `artifacthub-repo.yml` — `repositoryID`
-
-   Grep for `finpilot` afterwards to catch the prose and the examples.
-
-   Also set `ARG IMAGE_VENDOR` in the `Containerfile` to your GitHub user or
-   organization name, in lower case. Builds on your own computer use it; GitHub
-   Actions uses the repository owner.
-3. **Finish setup.** [The `onboarding` skill](.agents/skills/onboarding/SKILL.md)
-   carries the rest — enabling Actions, auto-merge and workflow permissions, the
-   Renovate token, the `stable` branch, branch protection on both branches, and
-   the labels. Every step has a `gh` command and a GitHub-website route, and the
-   skill ends by auditing that each setting matches.
-
 ## What's included
 
 **Build system**
