@@ -125,6 +125,12 @@ teardown() {
 	rm -rf "${TEST_ROOT}"
 }
 
+# The Justfile's default image name. Read it instead of copying the template's
+# original name into these cases, so renaming a fork does not break them.
+default_image_name() {
+	sed -n 's/^export IMAGE_NAME := env("IMAGE_NAME", "\(.*\)")$/\1/p' "${REPO_ROOT}/Justfile"
+}
+
 # Write a stub executable from stdin.
 stub() {
 	cat >"${STUB_BIN}/$1"
@@ -305,7 +311,7 @@ host_has_ovmf() {
 	unstub qemu-system-x86_64
 	run_recipe run-vm-qcow2
 	[ "$status" -eq 0 ]
-	[ "$(cat "${LOGS}/build.log")" = "build-qcow2 localhost/finpilot stable" ]
+	[ "$(cat "${LOGS}/build.log")" = "build-qcow2 localhost/$(default_image_name) stable" ]
 	grep -Fxq "${SANDBOX}/output/qcow2/disk.qcow2:/boot.qcow2" "${LOGS}/podman.args"
 }
 
