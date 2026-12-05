@@ -33,6 +33,11 @@ phase map.
 Prefer a package the base already ships. When a COPR is unavoidable,
 `copr_install_isolated` enables and disables it for you.
 
+Desktop-shell components are the exception to the GUI-app row: when the
+component is only packaged as an RPM (Umbriel, Luciole, Noctalia Greeter), it is
+a build-time package. `60-noctalia-stack.clj` is the worked example, and its
+Terra source is build-time-only.
+
 ### Homebrew
 
 Brewfiles in `custom/brew/`, plus a `ujust` recipe so users install it by name.

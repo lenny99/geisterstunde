@@ -17,22 +17,31 @@ Here are the changes from [Base Image Name]. This image is based on
 
 ### Added Packages (Build-time)
 
-- List the packages you install at build time
+- **Babashka** — static Clojure scripting runtime installed at `/usr/bin/bb`
+- **Podman tooling** — `podman-compose` and the `docker` CLI wrapper
+  (`podman-docker`), using the base's Podman rather than a second daemon
+- **Noctalia desktop family** — Noctalia shell, Umbriel compositor, Luciole
+  file manager, and Noctalia Greeter
 
 ### Added Applications (Runtime)
 
-- **CLI tools (Homebrew)**: list them
-- **GUI apps (Flatpak)**: list them
+- **CLI tools (Homebrew)**: none by default; the Brewfiles are opt-in
+- **GUI apps (Flatpak)**: Bazaar, Thunderbird, Flatseal, Extension Manager
 
 ### Removed or Disabled
 
-- List anything removed from the base image
+- GDM is disabled; Noctalia Greeter (`greetd`) owns the login screen. GNOME
+  itself stays installed and is available as a fallback session.
+- No third-party repository remains enabled in the shipped image; Terra is used
+  only while the Noctalia family is installed and then removed.
 
 ### Configuration Changes
 
-- Systemd services enabled or disabled
-- Desktop environment changes
-- Other notable modifications
+- Noctalia starts automatically inside the Umbriel session.
+- New users get an Umbriel configuration that floats Noctalia's settings window
+  and blurs its layer surfaces.
+- Luciole provides directory handling and the portal file picker.
+- Umbriel's screen sharing uses `xdg-desktop-portal-umbriel`.
 
 _Last updated: [date]_
 
@@ -54,6 +63,11 @@ _Last updated: [date]_
 
 **Runtime**
 
+- Noctalia desktop family: Umbriel compositor, Noctalia shell, and Luciole file
+  manager, with Noctalia Greeter as the login screen
+- Bazaar app store, installed from Flathub on first boot
+- Babashka (`bb`) for Clojure scripting and image automation
+- Podman with `podman-compose` and a `docker` CLI wrapper
 - Homebrew, pre-staged at build time and unpacked on first boot
 - Flatpaks declared in `custom/flatpaks/`, installed on first boot
 - `ujust` shortcuts for the Brewfiles and for re-applying configuration
@@ -144,6 +158,10 @@ sudo bootc switch --transport registry ghcr.io/your-username/your-repo-name:stab
 sudo systemctl reboot
 ```
 
+The image boots into Noctalia Greeter. Choose **Umbriel** for the Noctalia
+desktop; **GNOME** remains in the session list if you need the fallback. Noctalia
+starts automatically in the Umbriel session.
+
 Then, as your user:
 
 ```bash
@@ -167,6 +185,10 @@ just build-iso        # build an installer ISO
 just test-unit        # run the test suite
 ```
 
+`iso/disk.toml` adds a local-only `testy` account for the QCOW2/raw images,
+with password `testy` and `wheel` membership. The container image and the ISO
+installer do not carry it; Anaconda creates the real install account.
+
 ## Troubleshooting
 
 [The `troubleshooting` skill](.agents/skills/troubleshooting/SKILL.md) covers
@@ -178,6 +200,10 @@ surprises:
   Wi-Fi is configured installs nothing. Reboot once you are online.
 - **No `brew`.** `brew-setup.service` unpacks Homebrew on first boot; check its
   status before reaching for a reinstall.
+- **Greeter black screen.** Switch to a TTY and check `systemctl status greetd`
+  and `journalctl -b -u greetd`. GDM is disabled but not masked, so
+  `systemctl stop greetd && systemctl start gdm` is the immediate fallback while
+  you diagnose it.
 
 ## Community
 

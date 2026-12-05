@@ -49,6 +49,10 @@ ghcr.io/projectbluefin/finpilot stable`. Never read the channel from the baked
 `image-tag`: CI builds only as `stable-testing` and `:stable` is a digest copy,
 so that value is `stable-testing` even in the stable image.
 
+`iso/disk.toml` defines the local `testy` account (password `testy`, `wheel`)
+for QCOW2/raw VM builds. It is not in the container image and not in the ISO
+path; the installer creates the real account through Anaconda.
+
 ## Pinning
 
 Every OCI reference is pinned by digest and updated by Renovate: the base image,
@@ -75,6 +79,50 @@ metadata.
 like `silverblue` would silently mislabel a CentOS or Hummingbird fork. `just
 build` fills it from the `FROM` line and `00-image-info.sh` hard-fails on an empty
 value, so build through `just`; a bare `podman build .` is unsupported.
+
+## Pinned tools
+
+`25-babashka.sh` installs the official static Babashka release at `/usr/bin/bb`.
+Its version is tracked by Renovate through a `# renovate: datasource=github-releases`
+comment in the script; do not hand-edit it. The tarball is verified against the
+release's `.sha256`, which is fetched from the same release rather than pinned in
+the repository. Use the static release, not the `ghcr.io/babashka/babashka`
+image: that image's `bb` is dynamically linked against its own distribution's
+glibc, while the static release runs both in the Fedora build and on the
+installed image. Babashka is deliberately a plain phase, not an RPM or a
+third-party repository.
+
+## Babashka phases
+
+`25-babashka.sh` installs `bb` before the later phases, so a new phase can be an
+executable `.clj` script with a `#!/usr/bin/env bb` shebang; the Containerfile
+runs it directly. Keep it dependency-free (built-in namespaces only) and give it
+a `--dry-run` mode that prints commands and generated files without touching the
+system. `60-noctalia-stack.clj` is the worked example, and the unit suite calls
+its dry-run without root.
+
+## Third-party repositories
+
+Terra is a build-time source only. `60-noctalia-stack.clj` adds it for
+Umbriel/Luciole/Greeter, then removes `terra-release` and the GPG key package
+before cleanup, because `90-cleanup.sh` fails the build if any non-Fedora
+repository is still enabled. Install Fedora packages *before* adding Terra so a
+package that exists in both resolves to Fedora's version. Terra's Noctalia,
+Umbriel and Luciole packages are nightlies: the image picks up whatever the
+repository held at build time, and a rebuild is the update path. Noctalia
+Greeter is a tagged Terra release.
+
+Do not add `power-profiles-daemon` to the stack. The Silverblue base ships
+`tuned-ppd`, which provides the same `ppd-service` D-Bus API and conflicts with
+the `power-profiles-daemon` RPM. Noctalia's power-profile widget uses whichever
+provider is running; the base's one is correct.
+
+Fedora Atomic resolves system groups from `/usr/lib/group` through nss-altfiles.
+`usermod -aG` silently does nothing for a group that is not in `/etc/group`, so
+`60-noctalia-stack.clj` writes a local `/etc/group` override with the system GID
+and existing members before adding `greetd` to `video`, `input` and `render`.
+Do not replace that with a bare `usermod`; the greeter needs real DRM/input
+access.
 
 ## Examples
 
