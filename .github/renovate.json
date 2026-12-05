@@ -29,7 +29,7 @@
       "description": "Track the pinned Babashka release in the build phase",
       "managerFilePatterns": ["build/25-babashka.sh"],
       "matchStrings": [
-        "# renovate: datasource=github-releases depName=babashka/babashka\\nBABASHKA_VERSION=\"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\nBABASHKA_VERSION=\"(?<currentValue>[^\"]+)\""
       ]
     }
   ],

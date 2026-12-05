@@ -49,6 +49,10 @@ ghcr.io/projectbluefin/finpilot stable`. Never read the channel from the baked
 `image-tag`: CI builds only as `stable-testing` and `:stable` is a digest copy,
 so that value is `stable-testing` even in the stable image.
 
+`iso/disk.toml` defines the local `testy` account (password `testy`, `wheel`)
+for QCOW2/raw VM builds. It is not in the container image and not in the ISO
+path; the installer creates the real account through Anaconda.
+
 ## Pinning
 
 Every OCI reference is pinned by digest and updated by Renovate: the base image,
