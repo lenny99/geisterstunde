@@ -88,6 +88,26 @@ glibc, while the static release runs both in the Fedora build and on the
 installed image. Babashka is deliberately a plain phase, not an RPM or a
 third-party repository.
 
+## Babashka phases
+
+`25-babashka.sh` installs `bb` before the later phases, so a new phase can be an
+executable `.clj` script with a `#!/usr/bin/env bb` shebang; the Containerfile
+runs it directly. Keep it dependency-free (built-in namespaces only) and give it
+a `--dry-run` mode that prints commands and generated files without touching the
+system. `60-noctalia-stack.clj` is the worked example, and the unit suite calls
+its dry-run without root.
+
+## Third-party repositories
+
+Terra is a build-time source only. `60-noctalia-stack.clj` adds it for
+Umbriel/Luciole/Greeter, then removes `terra-release` and the GPG key package
+before cleanup, because `90-cleanup.sh` fails the build if any non-Fedora
+repository is still enabled. Install Fedora packages *before* adding Terra so a
+package that exists in both resolves to Fedora's version. Terra's Noctalia,
+Umbriel and Luciole packages are nightlies: the image picks up whatever the
+repository held at build time, and a rebuild is the update path. Noctalia
+Greeter is a tagged Terra release.
+
 ## Examples
 
 `build/*.sh.example` are inactive until you activate them: rename the file off
