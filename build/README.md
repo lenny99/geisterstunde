@@ -12,6 +12,7 @@ prefix auto-discovery. The numbers communicate intent.
 | `10-overlay.sh` | Overlays `projectbluefin/common`'s shared layer and the Brew integration, copies this template's declarations (Brewfiles, ujust recipes, Flatpak preinstalls, `/etc/skel` seeds), and enables the units that consume them. Installs no packages. |
 | `20-packages-and-services.sh` | Installs the default RPM and COPR packages and enables their services. Packages live here, not in the overlay phase, so an overlay edit cannot invalidate the package layer. |
 | `25-babashka.sh` | Installs the pinned static Babashka release at `/usr/bin/bb`. The version is Renovate-tracked and the download is verified against the release's `.sha256`; no RPM repository is involved. |
+| `60-noctalia-stack.clj` | Installs the Noctalia desktop family, removes Terra again, configures Noctalia Greeter and the Noctalia user service, and switches the display manager from GDM to greetd. |
 | `90-cleanup.sh` | Finalises package and Flatpak sources, prunes build artifacts, and prepares for `bootc container lint`. |
 
 Helpers, not phases: `copr-helpers.sh` (sourced), `validate-brewfiles.sh`, and
@@ -61,3 +62,15 @@ dnf5 install -y package-name
   version carries a Renovate `github-releases` comment and the release's
   `.sha256` is checked before install.
 - Keep one purpose per script, and name it for that purpose.
+
+## Babashka phases
+
+`25-babashka.sh` installs `bb` before any later phase runs, so a new phase may
+be an executable `.clj` script with a `#!/usr/bin/env bb` shebang. The
+Containerfile runs it directly, the same way it runs a `.sh` phase.
+
+Keep Babashka phases dependency-free: use the built-in namespaces only, so a
+build never downloads Clojure libraries. Give each one a `--dry-run` mode that
+prints commands and generated files without executing them; that is how the
+unit suite exercises it without root. `60-noctalia-stack.clj` is the worked
+example.

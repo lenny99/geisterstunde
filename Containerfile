@@ -69,9 +69,9 @@ ARG VERSION=""
 ##   - Files from @projectbluefin/common at /oci/common (includes branding/artwork content)
 ##   - Files from @ublue-os/brew at /oci/brew
 ## Scripts run in the order of the RUN blocks below: image identity, runtime
-## overlays, default packages and services, the Babashka runtime, then cleanup.
-## An activated example gets its own block between the package phase and the
-## cleanup phase.
+## overlays, default packages and services, the Babashka runtime, the Noctalia
+## desktop, then cleanup. An activated example gets its own block between the
+## package phase and the cleanup phase.
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/boot \
@@ -113,6 +113,18 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/25-babashka.sh
+
+### NOCTALIA DESKTOP
+## Installs the Noctalia family (Noctalia, Umbriel, Luciole and Noctalia
+## Greeter), switches the display manager to greetd, and leaves GNOME available
+## as a fallback session. Terra is a build-time source only; the phase removes
+## it before cleanup.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/cache/rpm-ostree \
+    --mount=type=tmpfs,dst=/boot \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/60-noctalia-stack.clj
 
 ### CLEANUP
 ## Finalises package and Flatpak sources, then prunes build artifacts before
