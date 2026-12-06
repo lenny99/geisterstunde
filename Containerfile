@@ -35,7 +35,7 @@
 
 # OCI context images - imported below and pinned directly in their FROM lines.
 # The base image is pinned in the FROM line below and updated by Renovate.
-FROM ghcr.io/projectbluefin/common:latest@sha256:0f559ffa2c690d2d0a4f548f05e438394e78989278611884407df5a29fccca45 AS common
+FROM ghcr.io/projectbluefin/common:latest@sha256:d64dcaa71adbd9fd8dd45b27a2f0bbd4f4c6afb52b5e6cf4edfe5fed6ac58423 AS common
 FROM ghcr.io/ublue-os/brew:latest@sha256:24e334c634da33caac0b4e740780477195a1ef23651810edd89e3da3a519cd75 AS brew
 
 # Context stage - combine local and imported OCI container resources
