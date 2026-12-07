@@ -21,7 +21,7 @@ set -euo pipefail
 ###############################################################################
 
 # renovate: datasource=github-releases depName=babashka/babashka
-BABASHKA_VERSION="1.13.230"
+BABASHKA_VERSION="1.13.231"
 
 # Test seams. The Containerfile build uses the defaults.
 BABASHKA_BASE_URL="${BABASHKA_BASE_URL:-https://github.com/babashka/babashka/releases/download/v${BABASHKA_VERSION}}"
