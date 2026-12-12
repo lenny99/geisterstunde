@@ -1,0 +1,19 @@
+# Noctalia integration for new users.
+#
+# Umbriel's built-in keybinds already open the Noctalia launcher (Mod) and
+# kitty (Mod+Return). Noctalia itself is started by its systemd user service, so
+# this file deliberately has no [general].autostart entry.
+
+# Float Noctalia's settings window and give it the size its UI expects.
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_size = [1020, 900]
+
+# Blur Noctalia's layer-shell surfaces. Umbriel exposes blur to layer surfaces
+# only when a rule asks for it.
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.6
+blur_optimized = false
