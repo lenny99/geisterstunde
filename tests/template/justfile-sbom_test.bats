@@ -57,6 +57,12 @@ teardown() {
 	rm -rf "${SANDBOX}"
 }
 
+# The Justfile's default image name. Read it instead of copying the template's
+# original name into these cases, so renaming a fork does not break them.
+default_image_name() {
+	sed -n 's/^export IMAGE_NAME := env("IMAGE_NAME", "\(.*\)")$/\1/p' "${REPO_ROOT}/Justfile"
+}
+
 run_sbom() {
 	run just --justfile "${SANDBOX}/Justfile" --working-directory "${SANDBOX}" \
 		sbom "$@"
@@ -105,8 +111,8 @@ run_sbom() {
 @test "sbom: defaults to IMAGE_NAME, DEFAULT_TAG and sbom-current" {
 	run_sbom
 	[ "$status" -eq 0 ]
-	grep -Fxq 'podman image mount localhost/finpilot:stable' "${CALL_LOG}"
-	[ -s "${SANDBOX}/sbom-current/finpilot.sbom.json" ]
+	grep -Fxq "podman image mount localhost/$(default_image_name):stable" "${CALL_LOG}"
+	[ -s "${SANDBOX}/sbom-current/$(default_image_name).sbom.json" ]
 }
 
 @test "wiring: build-image.yml and pr-build.yml both scan through the sbom recipe" {
