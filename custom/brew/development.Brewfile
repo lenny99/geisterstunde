@@ -1,26 +1,47 @@
-# Brewfile for development tools
-# Uncomment packages you want to install
+# Development tools installed on demand with: ujust install-dev-tools
+#
+# Compilers, headers and language toolchains belong in a Toolbox, not this
+# Brewfile. Use mise for per-project language versions.
 
-# Container and orchestration tools
-# brew "kind"           # Kubernetes in Docker
-# brew "kubectl"        # Kubernetes CLI
-# brew "k9s"            # Kubernetes TUI
-# brew "helm"           # Kubernetes package manager
+# Git and GitHub
+brew "gh"
+brew "lazygit"
+brew "delta"
 
-# Cloud tools
-# brew "awscli"         # AWS CLI
-# brew "azure-cli"      # Azure CLI
+# Search, shell and terminal
+brew "ripgrep"
+brew "fd"
+brew "bat"
+brew "eza"
+brew "zoxide"
+brew "yq"
+brew "direnv"
+brew "starship"
+brew "tmux"
+brew "neovim"
+brew "btop"
 
-# Programming languages and tools
-# brew "go"             # Go programming language
-# brew "node"           # Node.js
-# brew "python@3.12"    # Python
-# brew "rust"           # Rust programming language
+# Repository and lint tooling
+brew "shellcheck"
+brew "bats-core"
+brew "hadolint"
+brew "pre-commit"
 
-# Build tools
-# brew "cmake"          # Cross-platform build system
-# brew "ninja"          # Small build system
+# Runtime and tool management
+brew "mise"
+brew "uv"
 
-# Debugging and profiling
-# brew "gdb"            # GNU debugger
-# brew "valgrind"       # Memory debugging tool
+# Local Kubernetes
+brew "kubectl"
+brew "helm"
+brew "k9s"
+brew "kind"
+
+# Language runtimes: prefer mise, or uncomment what you want managed by Homebrew.
+# brew "go"
+# brew "node"
+# brew "rust"
+
+# Cloud CLIs, when needed:
+# brew "awscli"
+# brew "azure-cli"
