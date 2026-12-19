@@ -10,11 +10,13 @@ set -euo pipefail
 # expensive package layer above it.
 #
 # The default set keeps the reference image functional on first boot:
-#   just  - the ujust entry point; base Fedora ships no just binary
-#   gum   - interactive prompts used by the shared and custom ujust recipes
-#   fzf   - ujust --choose, without a first-use Homebrew download
-#   jq    - the ublue setup hooks and several recipes
-#   uupd  - background update policy, from the ublue-os/packages COPR
+#   just           - the ujust entry point; base Fedora ships no just binary
+#   gum            - interactive prompts used by the shared and custom ujust recipes
+#   fzf            - ujust --choose, without a first-use Homebrew download
+#   jq             - the ublue setup hooks and several recipes
+#   podman-compose - Compose files on the base's Podman
+#   podman-docker  - the docker CLI as a Podman wrapper; no second daemon
+#   uupd           - background update policy, from the ublue-os/packages COPR
 ###############################################################################
 
 # Source helper functions
@@ -26,7 +28,7 @@ shopt -s nullglob
 
 echo "::group:: Install Default Packages"
 
-dnf5 install -y just gum fzf jq
+dnf5 install -y just gum fzf jq podman-compose podman-docker
 
 echo "::endgroup::"
 

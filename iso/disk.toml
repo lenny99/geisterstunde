@@ -5,3 +5,11 @@
 [[customizations.filesystem]]
 mountpoint = "/"
 minsize = "20 GiB"
+
+# Local VM test account, baked only into the QCOW2/raw images. The ISO path
+# uses iso/iso.toml and lets Anaconda create the real account, so the published
+# image and an installed system never carry this user.
+[[customizations.user]]
+name = "testy"
+password = "$6$SkJkuJcsxnSrbs0Y$pH2guxVRNvIMv4LS25J0UcVSdRZbX.CjXlnmpGLC1HmRpf2Wdt80.35JnIiMjv4sKZ9lGN45DGswrMqvHS6Xp."
+groups = ["wheel"]
