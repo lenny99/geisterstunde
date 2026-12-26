@@ -33,7 +33,7 @@ jobs:
       - name: Install just
         env:
           # renovate: datasource=github-releases depName=casey/just
-          JUST_VERSION: "1.59.0"
+          JUST_VERSION: "1.60.0"
         run: |
           set -euo pipefail
           base="https://github.com/casey/just/releases/download/${JUST_VERSION}"
@@ -74,6 +74,10 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           # Fail instead of accepting skipped coverage if isolation is unavailable.
           unshare -rm sh -ec 'mount -t tmpfs tmpfs /mnt'
+      - name: Install Babashka
+        # The Noctalia stack phase is a .clj script, so the suite needs bb. Reuse
+        # the image phase's pinned download instead of a second version pin.
+        run: sudo env BABASHKA_DEST=/usr/local/bin/bb bash build/25-babashka.sh
       - name: Run unit tests
         # `just test-unit` is the single definition of how the suite runs.
         run: just test-unit
