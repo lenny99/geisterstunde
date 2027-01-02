@@ -34,6 +34,12 @@
 SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" && pwd)"
 REPO_ROOT="${SCRIPT_DIR}/../.."
 
+# The Justfile's default image name. Read it instead of copying the template's
+# original name into these cases, so renaming a fork does not break them.
+default_image_name() {
+    sed -n 's/^export IMAGE_NAME := env("IMAGE_NAME", "\(.*\)")$/\1/p' "${REPO_ROOT}/Justfile"
+}
+
 setup() {
     if ! command -v just &>/dev/null; then
         skip "just is not installed"
@@ -220,7 +226,7 @@ bib_run_args() {
     # BIB is given a reference that must resolve in local storage.
     run_just build-iso
     [ "$status" -eq 0 ]
-    grep -qF "tag localhost/finpilot:stable ghcr.io/projectbluefin/finpilot:stable" "${PODMAN_LOG}"
+    grep -qF "tag localhost/$(default_image_name):stable ghcr.io/projectbluefin/finpilot:stable" "${PODMAN_LOG}"
 }
 
 @test "build-qcow2 never reads image-info.json and never re-tags" {
@@ -232,7 +238,7 @@ bib_run_args() {
     [ "$status" -ne 0 ]
     run grep -q '^tag ' "${PODMAN_LOG}"
     [ "$status" -ne 0 ]
-    [[ "$(bib_run_args)" == *"localhost/finpilot:stable"* ]]
+    [[ "$(bib_run_args)" == *"localhost/$(default_image_name):stable"* ]]
 }
 
 @test "build-qcow2 honours an explicit target image and tag" {
