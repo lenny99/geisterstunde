@@ -12,6 +12,10 @@
 # App IDs are listed at https://flathub.org/ and verified by
 # `just validate-flatpaks` before a change can land.
 
+# App store for browsing and installing Flatpaks from Flathub.
+[Flatpak Preinstall io.github.kolunmi.Bazaar]
+Branch=stable
+
 # Email, calendar and newsgroup client. Fedora ships no mail client by default.
 [Flatpak Preinstall org.mozilla.Thunderbird]
 Branch=stable

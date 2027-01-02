@@ -23,6 +23,14 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s+\\w+: \"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Track the pinned Babashka release in the build phase",
+      "managerFilePatterns": ["build/25-babashka.sh"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\nBABASHKA_VERSION=\"(?<currentValue>[^\"]+)\""
+      ]
     }
   ],
   "packageRules": [
